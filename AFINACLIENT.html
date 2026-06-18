@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AFINA | Absolute Gaming Dominance</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Базовые динамические переменные для тем */
+        :root {
+            --accent-color: #ffffff;
+            --accent-glow: rgba(255, 255, 255, 0.4);
+            --bg-dark: #040406;
+            --bg-black: #020203;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Montserrat', sans-serif;
+            user-select: none;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: #030304;
+            color: #ffffff;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Интерактивный холст для Plexus эффекта */
+        #plexus-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        /* Кибер-сетка на фоне */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.01) 2px, transparent 2px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.01) 2px, transparent 2px);
+            background-size: 50px 50px;
+            transform: perspective(500px) rotateX(60deg);
+            animation: gridMove 20s linear infinite;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        @keyframes gridMove {
+            0% { transform: perspective(500px) rotateX(60deg) translateY(0); }
+            100% { transform: perspective(500px) rotateX(60deg) translateY(50px); }
+        }
+
+        /* Сканирующие полосы */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(255, 255, 255, 0.01) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.01), rgba(0, 255, 0, 0.005), rgba(0, 0, 255, 0.01));
+            background-size: 100% 4px, 6px 100%;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0.4;
+        }
+
+        /* Оверлей для красивой пасхалки */
+        #cfg-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(2, 2, 3, 0.98);
+            backdrop-filter: blur(20px);
+            z-index: 9998; display: none; justify-content: center; align-items: center;
+            opacity: 0; transition: opacity 0.8s ease; cursor: pointer;
+        }
+
+        #cfg-text {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 300;
+            font-size: 32px;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            color: #ffffff;
+            text-align: center;
+            max-width: 80%;
+            line-height: 1.8;
+            text-shadow: 0 0 25px var(--accent-color);
+            transition: text-shadow 0.3s;
+        }
+
+        /* Кастомный скроллбар */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050507; }
+        ::-webkit-scrollbar-thumb { background: #1f1f25; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-color); box-shadow: 0 0 15px var(--accent-color); }
+
+        /* Навигация */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 10%;
+            position: fixed;
+            width: 100%; top: 0; z-index: 1000;
+            background: rgba(3, 3, 4, 0.75);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: #fff;
+        }
+
+        .logo-svg {
+            width: 30px; height: 30px;
+            filter: drop-shadow(0 0 5px var(--accent-color));
+            transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .logo-svg polygon { fill: var(--accent-color); transition: fill 0.3s; }
+
+        .brand:hover .logo-svg { transform: scale(1.1); filter: drop-shadow(0 0 15px var(--accent-color)); }
+        .logo-text { font-size: 20px; font-weight: 900; letter-spacing: 5px; text-transform: uppercase; }
+
+        .nav-container { display: flex; align-items: center; gap: 20px; }
+        nav a {
+            color: #707075; text-decoration: none; margin-left: 25px; font-size: 12px; font-weight: 600;
+            letter-spacing: 2px; transition: 0.3s; text-transform: uppercase;
+        }
+        nav a:hover { color: #ffffff; text-shadow: 0 0 10px rgba(255, 255, 255, 0.8); }
+
+        /* Переключатель FX эффектов */
+        .fx-toggle-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--accent-color);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            margin-left: 15px;
+        }
+        .fx-toggle-btn:hover {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+        .fx-toggle-btn.off {
+            color: #444;
+            border-color: rgba(255, 255, 255, 0.03);
+        }
+
+        /* Панель управления цветом */
+        .theme-switcher { display: flex; gap: 8px; margin-left: 15px; border-left: 1px solid rgba(255,255,255,0.1); padding-left: 20px; }
+        .theme-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid transparent; transition: 0.2s; cursor: pointer; }
+        .theme-dot:hover { transform: scale(1.2); }
+        .theme-dot.active { border-color: #fff; }
+        .t-white { background: #ffffff; box-shadow: 0 0 8px rgba(255,255,255,0.5); }
+        .t-purple { background: #a855f7; box-shadow: 0 0 8px rgba(168,85,247,0.5); }
+        .t-emerald { background: #10b981; box-shadow: 0 0 8px rgba(16,185,129,0.5); }
+        .t-ruby { background: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,0.5); }
+
+        /* Главная секция */
+        .hero {
+            min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+            align-items: center; text-align: center; padding: 140px 20px 60px; position: relative;
+        }
+
+        .hero-logo-wrapper { position: relative; margin-bottom: 20px; }
+        .hero-logo { width: 160px; height: 160px; filter: drop-shadow(0 0 25px var(--accent-glow)); animation: float3D 4s ease-in-out infinite; }
+        .hero-logo polygon { fill: var(--accent-color); transition: fill 0.3s; }
+
+        @keyframes float3D {
+            0%, 100% { transform: translateY(0) rotateY(0deg); filter: drop-shadow(0 0 25px var(--accent-glow)); }
+            50% { transform: translateY(-12px) rotateY(10deg); filter: drop-shadow(0 0 45px var(--accent-color)); }
+        }
+
+        /* КИБЕР-ГЛИТЧ */
+        .glitch-title {
+            font-size: 72px; 
+            font-weight: 900; 
+            letter-spacing: 12px; 
+            margin-bottom: 20px; 
+            text-transform: uppercase;
+            position: relative;
+            color: #ffffff;
+            display: inline-block;
+        }
+
+        .glitch-title::before, 
+        .glitch-title::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #030304;
+        }
+
+        .glitch-title::before {
+            left: 3px;
+            text-shadow: -3px 0 #ff2525;
+            animation: glitch-loop-1 4s infinite linear;
+        }
+
+        .glitch-title::after {
+            left: -3px;
+            text-shadow: -3px 0 #00f0ff;
+            animation: glitch-loop-2 4s infinite linear;
+        }
+
+        .glitch-title:hover::before { animation: glitch-hover-1 0.3s infinite linear; }
+        .glitch-title:hover::after { animation: glitch-hover-2 0.3s infinite linear; }
+
+        @keyframes glitch-loop-1 {
+            0%, 15%, 17%, 30%, 32%, 55%, 57%, 85%, 87%, 100% { clip-path: inset(100%); }
+            16% { clip-path: inset(10% 0 75% 0); transform: skew(-7deg); }
+            31% { clip-path: inset(65% 0 10% 0); transform: skew(5deg); }
+            56% { clip-path: inset(30% 0 40% 0); transform: skew(-4deg); }
+            86% { clip-path: inset(80% 0 5% 0); transform: skew(6deg); }
+        }
+
+        @keyframes glitch-loop-2 {
+            0%, 15%, 17%, 30%, 32%, 55%, 57%, 85%, 87%, 100% { clip-path: inset(100%); }
+            16.5% { clip-path: inset(15% 0 65% 0); transform: skew(7deg); }
+            31.5% { clip-path: inset(50% 0 25% 0); transform: skew(-5deg); }
+            56.5% { clip-path: inset(45% 0 30% 0); transform: skew(4deg); }
+            86.5% { clip-path: inset(70% 0 15% 0); transform: skew(-6deg); }
+        }
+
+        @keyframes glitch-hover-1 {
+            0% { clip-path: inset(20% 0 50% 0); transform: skew(-4deg) translateX(-2px); }
+            33% { clip-path: inset(75% 0 5% 0); transform: skew(5deg) translateX(3px); }
+            66% { clip-path: inset(5% 0 82% 0); transform: skew(-2deg) translateX(-1px); }
+            100% { clip-path: inset(40% 0 35% 0); transform: skew(3deg) translateX(2px); }
+        }
+        @keyframes glitch-hover-2 {
+            0% { clip-path: inset(60% 0 15% 0); transform: skew(5deg) translateX(2px); }
+            33% { clip-path: inset(10% 0 75% 0); transform: skew(-5deg) translateX(-3px); }
+            66% { clip-path: inset(45% 0 40% 0); transform: skew(3deg) translateX(1px); }
+            100% { clip-path: inset(85% 0 2% 0); transform: skew(-3deg) translateX(-2px); }
+        }
+
+        .hero p { font-size: 16px; color: #6d6d75; max-width: 650px; margin-bottom: 45px; line-height: 1.8; letter-spacing: 0.5px; }
+
+        .btn-group { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+
+        /* Общие стили для кнопок */
+        .btn {
+            position: relative; display: inline-flex; align-items: center; background-color: var(--accent-color); color: #000000;
+            padding: 20px 45px; text-decoration: none; font-size: 14px; font-weight: 800; border-radius: 4px; letter-spacing: 2px;
+            text-transform: uppercase; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); border: 1px solid var(--accent-color);
+            overflow: hidden; box-shadow: 0 10px 30px var(--accent-glow); cursor: pointer;
+        }
+        .btn:hover { background-color: #000000; color: #ffffff; box-shadow: 0 0 35px var(--accent-color); transform: translateY(-2px); }
+        
+        /* Стили для вторичной кнопки (FunPay) */
+        .btn-sec {
+            background-color: transparent;
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: none;
+        }
+        .btn-sec:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-color: var(--accent-color);
+        }
+
+        /* Общие секции */
+        section { padding: 100px 10%; border-bottom: 1px solid rgba(255, 255, 255, 0.02); text-align: center; position: relative; }
+        .bg-dark { background: #040406; }
+        .bg-black { background: #020203; }
+        .section-title { font-size: 36px; font-weight: 900; letter-spacing: 6px; margin-bottom: 15px; text-transform: uppercase; }
+        .section-subtitle { color: #4b4b52; font-size: 12px; text-transform: uppercase; letter-spacing: 4px; margin-bottom: 60px; font-weight: 600; }
+
+        /* ИНТЕРАКТИВНЫЙ CLICKGUI */
+        .gui-mockup {
+            max-width: 800px; margin: 0 auto; background: #09090c; border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px; overflow: hidden; box-shadow: 0 40px 80px rgba(0,0,0,0.8); display: flex; height: 380px; text-align: left;
+        }
+        .gui-sidebar { width: 200px; background: #060608; border-right: 1px solid rgba(255,255,255,0.03); padding: 25px 0; }
+        .gui-logo { font-size: 15px; font-weight: 900; letter-spacing: 3px; text-transform: uppercase; padding: 0 25px 25px; color: #fff; border-bottom: 1px solid rgba(255,255,255,0.03); margin-bottom: 20px; }
+        .gui-tab { padding: 14px 25px; color: #444; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; cursor: pointer; }
+        .gui-tab:hover, .gui-tab.active { color: #fff; background: rgba(255,255,255,0.02); }
+        .gui-tab.active { border-left: 3px solid var(--accent-color); padding-left: 22px; }
+        .gui-body { flex: 1; padding: 35px; background: #09090c; overflow-y: auto; }
+        .gui-module-row { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid rgba(255,255,255,0.02); }
+        .gui-module-info h4 { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+        .gui-module-info p { font-size: 11px; color: #555; }
+        
+        /* Тумблеры */
+        .toggle-switch { position: relative; display: inline-block; width: 40px; height: 20px; cursor: pointer; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-color: #131317; border: 1px solid rgba(255,255,255,0.05); transition: .3s; border-radius: 20px; }
+        .slider::before { content: ""; position: absolute; height: 12px; width: 12px; left: 3px; bottom: 3px; background-color: #444; transition: .3s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--accent-color); box-shadow: 0 0 15px var(--accent-glow); }
+        input:checked + .slider::before { transform: translateX(20px); background-color: #000; }
+
+        /* Функции */
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
+        .feature-card { background: #08080a; border: 1px solid rgba(255, 255, 255, 0.02); padding: 45px 35px; border-radius: 6px; transition: all 0.4s ease; text-align: left; }
+        .feature-card:hover { border-color: var(--accent-color); box-shadow: 0 0 30px var(--accent-glow); transform: translateY(-5px); }
+        .feature-card h3 { font-size: 20px; font-weight: 700; letter-spacing: 2px; margin-bottom: 15px; text-transform: uppercase; }
+        .feature-card p { color: #62626a; font-size: 13.5px; line-height: 1.7; }
+
+        /* Версии */
+        .versions-grid { display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; }
+        .version-box { background: #070709; border: 1px solid rgba(255,255,255,0.03); padding: 35px 50px; border-radius: 6px; text-align: center; min-width: 260px; transition: 0.4s; }
+        .version-box:hover { border-color: var(--accent-color); box-shadow: 0 0 25px var(--accent-glow); }
+        .version-box h3 { font-size: 12px; color: #555; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 15px; font-weight: 700; }
+        .version-box p { font-size: 22px; font-weight: 900; letter-spacing: 1px; }
+
+        /* Терминал */
+        .terminal { background: #060608; border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 8px; max-width: 800px; margin: 0 auto; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,0.7); }
+        .terminal-header { background: #0b0b0e; padding: 14px 20px; display: flex; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.02); }
+        .terminal-dot { width: 8px; height: 8px; border-radius: 50%; background: #222; }
+        .terminal-dot.active { background: #444; }
+        .terminal-body { padding: 30px; font-family: 'Share Tech Mono', monospace; font-size: 14px; line-height: 1.8; color: #888890; text-align: left; max-height: 250px; overflow-y: hidden; }
+        .v-num { color: #ffffff; font-weight: bold; font-size: 16px; margin-bottom: 10px; }
+        .ticker-wrapper { animation: logScroll 12s linear infinite; }
+        @keyframes logScroll { 0% { transform: translateY(0); } 100% { transform: translateY(-120px); } }
+        .log-line { margin-bottom: 6px; display: flex; gap: 10px; }
+        .log-time { color: #444; }
+        .log-ok { color: #fff; font-weight: bold; }
+
+        /* Музыкальный виджет */
+        .music-widget { position: fixed; bottom: 30px; left: 30px; background: rgba(6, 6, 8, 0.8); border: 1px solid rgba(255, 255, 255, 0.05); padding: 12px 24px; border-radius: 40px; display: flex; align-items: center; gap: 15px; z-index: 1000; backdrop-filter: blur(15px); box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
+        .equalizer { display: flex; gap: 3px; align-items: flex-end; height: 14px; }
+        .eq-bar { width: 2px; background: #fff; animation: eqPulse 0.5s ease infinite alternate; }
+        .eq-bar:nth-child(2) { animation-duration: 0.3s; }
+        .eq-bar:nth-child(3) { animation-duration: 0.7s; }
+        @keyframes eqPulse { 0% { height: 2px; } 100% { height: 14px; } }
+        .music-info { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; }
+        .music-info span { display: block; color: #444; font-size: 8px; margin-top: 3px; font-weight: 500; }
+        .youtube-audio-layer { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+        footer { padding: 45px 10%; background: #020203; border-top: 1px solid rgba(255, 255, 255, 0.02); text-align: center; font-size: 11px; color: #333; letter-spacing: 2px; text-transform: uppercase; }
+
+        @media (max-width: 768px) {
+            header { padding: 20px 5%; }
+            nav, .theme-switcher, .fx-toggle-btn { display: none; }
+            .glitch-title { font-size: 42px; letter-spacing: 6px; }
+            .gui-mockup { flex-direction: column; height: auto; }
+            .gui-sidebar { width: 100%; height: auto; padding: 15px 0; }
+            .gui-logo { display: none; }
+            section { padding: 80px 5%; }
+            #cfg-text { font-size: 20px; letter-spacing: 4px; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="plexus-canvas"></canvas>
+
+    <div id="cfg-overlay">
+        <div id="cfg-text"></div>
+    </div>
+
+    <header>
+        <a href="#" class="brand" id="logo-trigger">
+            <svg class="logo-svg" viewBox="0 0 100 100">
+                <polygon points="50,12 95,74 50,56 5,74" />
+            </svg>
+            <span class="logo-text">Afina</span>
+        </a>
+        <div class="nav-container">
+            <nav>
+                <a href="#hero">Главная</a>
+                <a href="#menu-preview">Интерфейс</a>
+                <a href="#features">Функции</a>
+                <a href="#versions">Совместимость</a>
+            </nav>
+
+            <button id="fx-toggle" class="fx-toggle-btn">FX: ON</button>
+
+            <div class="theme-switcher">
+                <div class="theme-dot t-white active" onclick="setTheme('#ffffff', 'rgba(255,255,255,0.4)')"></div>
+                <div class="theme-dot t-purple" onclick="setTheme('#a855f7', 'rgba(168,85,247,0.4)')"></div>
+                <div class="theme-dot t-emerald" onclick="setTheme('#10b981', 'rgba(16,185,129,0.4)')"></div>
+                <div class="theme-dot t-ruby" onclick="setTheme('#ef4444', 'rgba(239,68,68,0.4)')"></div>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero" id="hero">
+        <div class="hero-logo-wrapper">
+            <svg class="hero-logo" viewBox="0 0 100 100">
+                <polygon points="50,12 95,74 50,56 5,74" />
+            </svg>
+        </div>
+        <h1 class="glitch-title" data-text="AFINA CLIENT">AFINA CLIENT</h1>
+        <p>Премиальное программное обеспечение нового поколения для доминирования в Minecraft. Опережай соперников благодаря передовым алгоритмам оптимизации и гибкой игровой кастомизации.</p>
+        
+        <div class="btn-group">
+            <a href="https://t.me/afinaclient" target="_blank" class="btn">Скачать клиент</a>
+            <!-- КНОПКА-ССЫЛКА НА ТВОЙ FUNPAY С ПРОФИЛЕМ -->
+            <a href="https://funpay.com/users/20230848/" target="_blank" class="btn btn-sec">Купить КФГ l1xpe</a>
+        </div>
+    </section>
+
+    <section class="bg-dark" id="menu-preview">
+        <h2 class="section-title">Внутрииговоре Меню</h2>
+        <p class="section-subtitle">Попробуй интерактивный ClickGUI прямо здесь</p>
+        
+        <div class="gui-mockup">
+            <div class="gui-sidebar">
+                <div class="gui-logo">AFINA MENU</div>
+                <div class="gui-tab active">⚔️ Combat</div>
+                <div class="gui-tab">👁️ Render</div>
+                <div class="gui-tab">🏃 Movement</div>
+                <div class="gui-tab">⚙️ Settings</div>
+            </div>
+            <div class="gui-body">
+                <div class="gui-module-row">
+                    <div class="gui-module-info">
+                        <h4>Killaura Master</h4>
+                        <p>Автоматическая умная атака целей в радиусе действия</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="gui-module-row">
+                    <div class="gui-module-info">
+                        <h4>Target HUD ESP</h4>
+                        <p>Отображение подробной статистики здоровья противника</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="gui-module-row">
+                    <div class="gui-module-info">
+                        <h4>Matrix Flight</h4>
+                        <p>Режим стабильного обхода ограничений высоты и полета</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="gui-module-row">
+                    <div class="gui-module-info">
+                        <h4>Velocity (Anti-Knockback)</h4>
+                        <p>Полное обнуление входящей отдачи при ударах</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-black" id="features">
+        <h2 class="section-title">Функционал софта</h2>
+        <p class="section-subtitle">Высший уровень инженерии</p>
+        <div class="features-grid">
+            <div class="feature-card">
+                <h3>Killaura</h3>
+                <p>Высокоточная фильтрация целей, автоматическое распределение критов, тонкая регулировка FOV и динамический подбор дистанции для беспрецедентного PVP.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Красивые Визуалы</h3>
+                <p>Эстетика киберпанка в кубическом мире. Сглаженные трейсеры, неоновые обводки чанков, анимированные эффекты частиц и продвинутый FullBright.</p>
+            </div>
+            <div class="feature-card">
+                <h3>И многое другое</h3>
+                <p>Интеллектуальный AutoTotem, минимизация задержек пакетов, кастомный инвентарь менеджер и моментальный SpeedHack без десинхронизации.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-dark" id="versions">
+        <h2 class="section-title">Совместимость</h2>
+        <p class="section-subtitle">Абсолютная универсальность</p>
+        <div class="versions-grid">
+            <div class="version-box">
+                <h3>Поддерживаемые версии</h3>
+                <p>1.16.5 — 1.20.4</p>
+            </div>
+            <div class="version-box">
+                <h3>Мод-Лоадеры</h3>
+                <p>Forge / Fabric</p>
+            </div>
+            <div class="version-box">
+                <h3>Статус обходов</h3>
+                <p style="letter-spacing: 2px; font-weight: 900; text-shadow: 0 0 10px rgba(255,255,255,0.4);" class="status-glow">BYPASSING</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-black" id="changelog">
+        <h2 class="section-title">Bypass Logs</h2>
+        <p class="section-subtitle">Синхронизация с серверами обновлений</p>
+        
+        <div class="terminal">
+            <div class="terminal-header">
+                <div class="terminal-dot active"></div>
+                <div class="terminal-dot"></div>
+                <div class="terminal-dot"></div>
+            </div>
+            <div class="terminal-body">
+                <p class="v-num">> AFINA CORE DETECTOR SYSTEM LIVE</p>
+                <div class="ticker-wrapper">
+                    <div class="log-line"><span class="log-time">[17:01:05]</span> <span class="log-ok">[OK]</span> Matrix AntiCheat bypass patterns injected successfully.</div>
+                    <div class="log-line"><span class="log-time">[17:05:12]</span> <span class="log-ok">[OK]</span> ReallyWorld modern patch synchronization active.</div>
+                    <div class="log-line"><span class="log-time">[17:09:44]</span> <span class="log-ok">[OK]</span> ClickGUI fluid render layouts loaded without cache drops.</div>
+                    <div class="log-line"><span class="log-time">[17:14:20]</span> <span class="log-ok">[OK]</span> GrimAC prediction blocks mapped into memory vectors.</div>
+                    <div class="log-line"><span class="log-time">[17:18:01]</span> <span class="log-ok">[OK]</span> Secure encryption engine with HWID layer: connected.</div>
+                    <div class="log-line"><span class="log-time">[17:21:55]</span> <span class="log-ok">[OK]</span> Memory optimization active: FPS drops locked at 0%.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="music-widget">
+        <div class="equalizer">
+            <div class="eq-bar"></div>
+            <div class="eq-bar"></div>
+            <div class="eq-bar"></div>
+        </div>
+        <div class="music-info">AFINA SOUNDTRACK<span>Фоновое аудио активировано</span></div>
+    </div>
+
+    <div class="youtube-audio-layer">
+        <iframe width="100" height="100" src="https://www.youtube.com/embed/Racg--0dpJk?autoplay=1&loop=1&playlist=Racg--0dpJk&mute=0" allow="autoplay"></iframe>
+    </div>
+
+    <footer>
+        &copy; 2026 AFINA CLIENT. All rights reserved. Precision engineered for gaming superiority.
+    </footer>
+
+    <script>
+        // Инициализация аудиоконтекста для генерации кликов
+        let audioCtx = null;
+        function playClickSound() {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(1000, audioCtx.currentTime); 
+                osc.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.04);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.04);
+            } catch(e){}
+        }
+
+        // Привязка звука ко всем интерактивным блокам
+        document.addEventListener('click', (e) => {
+            if(e.target.closest('a, button, .gui-tab, .toggle-switch, .theme-dot')) {
+                playClickSound();
+            }
+        });
+
+        // Смена Неоновых Тем
+        let currentThemeColor = '#ffffff';
+        function setTheme(color, glow) {
+            currentThemeColor = color;
+            document.documentElement.style.setProperty('--accent-color', color);
+            document.documentElement.style.setProperty('--accent-glow', glow);
+            document.querySelectorAll('.theme-dot').forEach(dot => dot.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // Клик Меню Табы
+        const tabs = document.querySelectorAll('.gui-tab');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+            });
+        });
+
+        // ЛОГИКА ПАСХАЛКИ (Только на логотипе)
+        const overlay = document.getElementById('cfg-overlay');
+        const textContainer = document.getElementById('cfg-text');
+        const secretPhrase = "лучший кфг это кфг l1xpe";
+        let typeInterval = null;
+
+        document.getElementById('logo-trigger').addEventListener('click', (e) => {
+            e.preventDefault();
+            overlay.style.display = 'flex';
+            setTimeout(() => { overlay.style.opacity = '1'; }, 20);
+
+            textContainer.innerHTML = "";
+            clearInterval(typeInterval);
+
+            let index = 0;
+            typeInterval = setInterval(() => {
+                if (index < secretPhrase.length) {
+                    textContainer.innerHTML += secretPhrase[index];
+                    index++;
+                } else {
+                    clearInterval(typeInterval);
+                }
+            }, 140);
+        });
+
+        overlay.addEventListener('click', () => {
+            clearInterval(typeInterval);
+            overlay.style.opacity = '0';
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                textContainer.innerHTML = "";
+            }, 800);
+        });
+
+        // ЛОГИКА ДЛЯ PLEXUS-ЭФФЕКТА И ЕГО ТУМБЛЕРА
+        const canvas = document.getElementById('plexus-canvas');
+        const ctx = canvas.getContext('2d');
+        const fxToggle = document.getElementById('fx-toggle');
+
+        let isFxActive = true;
+        let animationFrameId = null;
+        let particlesArray = [];
+        const mouse = { x: null, y: null, radius: 180 };
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+        window.addEventListener('mouseout', () => {
+            mouse.x = null;
+            mouse.y = null;
+        });
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            if(isFxActive) initParticles();
+        });
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.6;
+                this.vy = (Math.random() - 0.5) * 0.6;
+                this.radius = Math.random() * 2 + 1;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = currentThemeColor;
+                ctx.fill();
+            }
+            update() {
+                if (this.x > canvas.width || this.x < 0) this.vx = -this.vx;
+                if (this.y > canvas.height || this.y < 0) this.vy = -this.vy;
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (mouse.x != null && mouse.y != null) {
+                    let dx = mouse.x - this.x;
+                    let dy = mouse.y - this.y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < mouse.radius) {
+                        this.x += dx * 0.02;
+                        this.y += dy * 0.02;
+                    }
+                }
+            }
+        }
+
+        function initParticles() {
+            particlesArray = [];
+            let numberOfParticles = Math.floor((canvas.width * canvas.height) / 11000);
+            if(numberOfParticles > 100) numberOfParticles = 100;
+            for (let i = 0; i < numberOfParticles; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+
+        function connectParticles() {
+            let maxDistance = 120;
+            for (let a = 0; a < particlesArray.length; a++) {
+                for (let b = a; b < particlesArray.length; b++) {
+                    let dx = particlesArray[a].x - particlesArray[b].x;
+                    let dy = particlesArray[a].y - particlesArray[b].y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < maxDistance) {
+                        let alpha = (1 - (distance / maxDistance)) * 0.15;
+                        ctx.strokeStyle = currentThemeColor;
+                        ctx.globalAlpha = alpha;
+                        ctx.lineWidth = 0.8;
+                        ctx.beginPath();
+                        ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                        ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                        ctx.stroke();
+                        ctx.globalAlpha = 1; 
+                    }
+                }
+            }
+        }
+
+        function animate() {
+            if(!isFxActive) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+            }
+            connectParticles();
+            animationFrameId = requestAnimationFrame(animate);
+        }
+
+        initParticles();
+        animate();
+
+        fxToggle.addEventListener('click', () => {
+            isFxActive = !isFxActive;
+            if (isFxActive) {
+                fxToggle.textContent = "FX: ON";
+                fxToggle.classList.remove('off');
+                canvas.style.opacity = "1";
+                initParticles();
+                animate();
+            } else {
+                fxToggle.textContent = "FX: OFF";
+                fxToggle.classList.add('off');
+                canvas.style.opacity = "0";
+                cancelAnimationFrame(animationFrameId);
+                setTimeout(() => {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }, 500);
+            }
+        });
+    </script>
+</body>
+</html>
